@@ -1,7 +1,7 @@
 import _sqlite3
 from pathlib import Path
 
-class DB:
+class Tabela:
     def __init__(self,name_DB: str ,name_table: str) -> None:
         self.name_DB =  name_DB 
         self.name_table = name_table
@@ -32,7 +32,6 @@ class DB:
             else:
                 raise
 
-
     def do_it(self):
         self.con.commit()
         self.cursor.close()
@@ -53,28 +52,39 @@ class DB:
             else:
                 print('ATENÇÃO: Coluna já existente')
 
-            print(self.column)
-
-    def create(self,table,*data) -> None:
-        placeholder =('?, '*len(data))[:-2]
-        print(data)
-        print(self.column[1:])
-        sql = (f"INSERT INTO {self.name_table} {tuple(i for i in self.column[1:])} VALUES ({placeholder}) {data}"
-        )#o problema está em formatar as strings
-        print(sql)
-        # self.cursor.execute(sql)
-    def select(self,data: int,table: str,where :str = '')-> None:
+    def create(self,*data) -> None:
+        col_sql = ', '.join(self.column[1:])
+        
+        sql = (f'INSERT INTO {self.name_table} ({col_sql}) '
+               f'VALUES {data}'
+        )
+        self.cursor.execute(sql)
+        print(f'Informação adicionada: {data}')
+    def select(self,data: int,where :str = '')-> None:
         where = f'WHERE {where}' if where else ''
-        sql = (f'SELECT {data} FROM {table}'
+        sql = (f'SELECT {data} FROM {self.name_table}'
                f'{where}'
         )
         self.cursor.execute(sql)
         data = self.cursor.fetchall()
         return data
 
-    def update(self, old_data: str|float|int|bool, new_data: str|float|int|bool, where: int)-> None:
-        ...
-
+    def update(self, column:tuple,data: tuple, where: int)-> None:
+        
+        sql = (f'UPDATE {self.name_table} '
+               f'SET {new_data} '
+               f'WHERE {where}; '
+               )
+        print(sql)
+        '''
+        UPDATE TABLE
+        SET nome = 'Jeferson'
+        WHERE 
+        '''
+        # self.cursor.execute(f'UPDATE {self.name_table} '
+        #     f'SET {new_data} '
+        #     f'WHERE {where} ')
+        
     def delete(self, data: str, where)-> None:
         ...
     
@@ -95,12 +105,13 @@ class DB:
             else:
                 continue
 if __name__ == '__main__':
-    DB = DB('A','A')
-    # DB.add_col('nome','TEXT')
-    # DB.add_col('idade','INTEGER')
-    DB.add_col('altura','FLOAT')
+    Tabela = Tabela('A','A')
+    # Tabela.add_col('nome','TEXT')
+    # Tabela.add_col('idade','INTEGER')
+    # Tabela.add_col('altura','FLOAT')
     # print('----------')
-    # DB.delete_ALL('A')
-    print(DB.select('nome','A'))
-    DB.create('A','Luca', 25 ,1.8)
-    DB.do_it()
+    # Tabela.delete_ALL('A')
+    # print(Tabela.select('nome'))
+    # Tabela.create('Luca', 25 ,1.8)
+    Tabela.update('nome = Jeferson','id = 5')
+    Tabela.do_it()
